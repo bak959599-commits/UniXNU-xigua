@@ -23,6 +23,13 @@ on:
       data_seed_sha256:
         description: "Required SHA-256 when data_seed_url is supplied"
         type: string
+      runner:
+        # PJA110: on 2026-12-17 hosted arm64 macOS jobs were cancelled twice unacquired ("capacity constraints") while
+        # macos-26-intel picked jobs up at once. Both images carry Xcode 26.6 (17F113) and the iphoneos 26.5 SDK.
+        description: "Hosted macOS label (both carry Xcode 26.6)"
+        type: choice
+        options: [macos-26-intel, macos-26]
+        default: macos-26-intel
 
 permissions:
   contents: read
@@ -36,7 +43,7 @@ env:
 
 jobs:
   package:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 360
     env:
       # The Xcode the 24A446 kernel was first built with here (run 42460091603, the image default), and the line UniXNU's own macOS
@@ -92,7 +99,12 @@ jobs:
             brew install dtc llvm lld cmake mtools ninja glslang shaderc spirv-tools bison pkgconf rustup blacktop/tap/ipsw && break
             echo "::warning::brew install failed (attempt $attempt)"; sleep 45
           done
+          # Homebrew lives in /opt/homebrew on arm64 images and /usr/local on Intel ones.
+          HB=$(brew --prefix)
+          echo "HB=$HB" >> "$GITHUB_ENV"
           if ! command -v ipsw >/dev/null; then
+            # The pinned fallback archive is the arm64 build; an Intel runner has no checked fallback.
+            [ "$(uname -m)" = arm64 ] || { echo "::error::ipsw missing and no checked x86_64 fallback"; exit 1; }
             dir="$RUNNER_TEMP/ipsw"; archive=ipsw_3.1.743_macOS_arm64_extras.tar.gz
             gh release download v3.1.743 -R blacktop/ipsw -p "$archive" -D "$dir"
             echo "c7da3f9fba1901a608e81d06269f4050f60a5b55ebf7418535336bb9c8810eba  $dir/$archive" | shasum -a 256 -c -
@@ -101,24 +113,25 @@ jobs:
           fi
           {
             echo "$HOME/.cargo/bin"
-            echo "/opt/homebrew/opt/llvm/bin"
-            echo "/opt/homebrew/opt/lld/bin"
-            echo "/opt/homebrew/opt/bison/bin"
+            echo "$HB/opt/llvm/bin"
+            echo "$HB/opt/lld/bin"
+            echo "$HB/opt/bison/bin"
           } >> "$GITHUB_PATH"
           # The Metal runtime build (Mesa Turnip and the translator) needs this Rust toolchain (the reference board's workflow).
           rustup toolchain install 1.98.0 --profile minimal --component rust-src
           # Fail fast, naming the tool, before the long build.
-          export PATH="$HOME/.cargo/bin:/opt/homebrew/opt/llvm/bin:/opt/homebrew/opt/lld/bin:/opt/homebrew/opt/bison/bin:$PATH"
+          export PATH="$HOME/.cargo/bin:$HB/opt/llvm/bin:$HB/opt/lld/bin:$HB/opt/bison/bin:$PATH"
           ok=1
           for t in clang xcodebuild make git ninja cmake dtc fdtget fdtput aea compression_tool mformat mcopy mtype ipsw; do
             command -v "$t" >/dev/null || { echo "missing tool: $t"; ok=0; }
           done
           for t in lld-link llvm-lib llvm-rc llvm-nm llvm-objcopy; do
-            [ -f "/opt/homebrew/opt/llvm/bin/$t" ] || [ -f "/opt/homebrew/opt/lld/bin/$t" ] || { echo "missing tool: $t"; ok=0; }
+            [ -f "$HB/opt/llvm/bin/$t" ] || [ -f "$HB/opt/lld/bin/$t" ] || { echo "missing tool: $t"; ok=0; }
           done
           [ -f Mu-Silicium/Silicon/Silicium/SiliciumPkg/Library/FrameBufferSerialPortLib/Font.h ] || { echo "missing Font.h"; ok=0; }
           [ "$ok" = 1 ]
           xcodebuild -version
+          echo "host $(uname -m), Homebrew $HB, $(sysctl -n hw.ncpu) cpus"
           echo "iphoneos SDK $(xcrun --sdk iphoneos --show-sdk-version), macosx SDK $(xcrun --sdk macosx --show-sdk-version)"
           df -h "$GITHUB_WORKSPACE"
       - name: driver checkouts
