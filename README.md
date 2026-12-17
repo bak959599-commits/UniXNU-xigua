@@ -1,3 +1,12 @@
+# UniXNU xigua (OnePlus Ace 2 Pro PJA110)
+
+Work in progress: a port of the OnePlus Ace 2 Pro (PJA110, SM8550, WCN7850) to iOS 27.0.1 (24A446) through UniXNU.
+This repository starts as an unmodified import of [MoyuZJ912/UniXNU-aston](https://github.com/MoyuZJ912/UniXNU-aston)
+`b8832d72e731349c948e82f68c8fbdfc9501ae1d` (BSD-2-Clause-Patent, see `LICENSE`). Board changes for PJA110 follow in later
+commits; until then the text below describes the Ace 3 and has not been verified on PJA110 hardware.
+
+---
+
 # UniXNU aston
 
 Device support for the OnePlus Ace 3 (PJE110, OnePlus board `aston`, project 23801), Qualcomm SM8550, 16 GiB / 512 GiB.
