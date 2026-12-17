@@ -80,10 +80,11 @@
 #define TB_SPI_DELAY_COUNTERS 0x278
 #define TB_SPI_CS_DELAY 50
 #define TB_SPI_WORD_DELAY 0
-// Touch coordinate space (touchpanel,panel-coords = <20224 44480>) over the 1264 x 2780 portrait panel: X is the short axis.
+// Touch coordinate space over the portrait panel, X the short axis. PJA110 (live devicetree synaptics_tcm_hbp@0):
+// touchpanel,panel-coords = <0x4d80 0xad40> = 19840 x 44352 over 1240 x 2772. The Ace 3's were 20224 x 44480 over 1264 x 2780.
 // S3910 reports its own maxima in the application info; these are the expected values, checked on the diagnostic page.
-#define TB_S3910_MAX_X 20224
-#define TB_S3910_MAX_Y 44480
+#define TB_S3910_MAX_X 19840
+#define TB_S3910_MAX_Y 44352
 // ShengHidInput normalises published coordinates against these maxima (30480 x 20320, the reference panel's axes).
 #define TB_HID_X_MAX 30480
 #define TB_HID_Y_MAX 20320

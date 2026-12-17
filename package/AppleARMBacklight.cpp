@@ -54,12 +54,12 @@ constexpr uint8_t kAddress = 0x11, kBrtLsb = 0x04, kBrtMsb = 0x05;
 constexpr uint32_t kMinNits = 2, kMidNits = 140, kMaxNits = 500;
 constexpr uint32_t kStepMs = 16, kPollMs = 1, kStepDeadlineMs = 25, kAttachMs = 250, kAttachTries = 240;
 
-// The levels the hardware takes: sheng's KTZ8866 11 bits; the Ace 3 panel's normal range, 1..3349 (AstonPanel.cpp; above is its high
-// brightness mode, which iOS's slider does not reach).
+// The levels the hardware takes: sheng's KTZ8866 11 bits; the PJA110 panel's normal range, 1..3375 (AA536, oplus,dsi-bl-normal-max-level
+// 0xd2f; the Ace 3's AA551 stops at 3349; AstonPanel.cpp; above is the high brightness mode, which iOS's slider does not reach).
 uint32_t kMaxLevel = 2047;
 // sheng-backlight=2 (aston): the level goes to the panel as a DCS command (AstonPanel.cpp) on the work loop instead of to the I2C engines.
 bool gPanel = false;
-constexpr uint32_t kPanelMaxLevel = 3349, kPanelDefaultLevel = 1638;
+constexpr uint32_t kPanelMaxLevel = 3375, kPanelDefaultLevel = 1638;
 struct Window {IOMemoryMap *map; volatile uint32_t *va;};
 Window gGcc, gSe[2];
 volatile uint32_t gIrqStatus[2];

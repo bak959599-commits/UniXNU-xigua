@@ -1,5 +1,12 @@
 schema_version = 2
 
+# PJA110 (OnePlus Ace 2 Pro, SM8550, 16 GiB / 512 GiB, ColorOS T.48bb250-2379c65-237076d) on the Ace 3 board files below.
+# The board name stays "aston" for now: the package workflow's output path, the defconfig names and the shared scripts use it.
+# Hardware facts compared with PJA110's live devicetree (outputs/wifi-stage0/pja110-live.dts in the PJA110 workspace, 2026-12-01):
+# touch (S3910 on QUP1 SE4, reset 24, ATTN 25, AVDD 10, VDD ldob4 1.8 V, same delays), keys, fuel gauge, WCN7850 pins and rails, the
+# ADSP region 0x9ea00000 and the splash region 0xb8000000 + 0x2b00000 are the same as the Ace 3's. The panel differs: AA536 P 3 A0001,
+# 1240 x 2772, DSC two slices of 620 x 44, normal brightness 1..3375 (0xd2f). The UFS LUN 0 is 123812864 blocks of 4 KiB, as the Ace 3's.
+#
 # OnePlus Ace 3 PJE110 (project 23801, OnePlus board name "aston"), SM8550-AB, 16 GiB / 512 GiB, ColorOS 15.0.0.870(CN01).
 # Derived from UniXNU-sheng 689400177f93219a38bd7cf5ae2e9f5782adc594 (Xiaomi Pad 6S Pro, the reference SM8550 board) and its
 # iPadOS 27.0.1 (24A446) chain. The iPadOS 17 chain of that board needs prelinked candidate kernels qualified on sheng hardware
@@ -11,7 +18,7 @@ schema_version = 2
 [board]
 name = "aston"
 soc = "SM8550"
-description = "OnePlus Ace 3 PJE110"
+description = "OnePlus Ace 2 Pro PJA110 (Ace 3 board files)"
 kit = "sheng"
 soc_source = "sm8550"
 os_profile = "ios-27.0.1-24A446"
@@ -19,6 +26,8 @@ os_profile = "ios-27.0.1-24A446"
 # The iOS partition carved from the end of Android's userdata (dual_sys plan-32g, sda15, 32 GiB). ShengUfs is built to match the
 # GPT name "unixnu" only (drivers/ShengUfs/RootLayout.h); Android's userdata is never opened. The image file keeps the upstream
 # name userdata-root.img; it is written to unixnu, never to userdata.
+# PJA110: no unixnu partition exists yet (userdata, sda14, runs to LBA 123812858). The plan is the same 32 GiB range as the Ace 3's,
+# carved after a full backup; until then nothing may be written to these blocks.
 [userdata]
 partition = "unixnu"
 first_lba = 115424000
@@ -125,7 +134,7 @@ kernel_args = [
   # The battery values come from the pack's fuel gauge (sheng-battery=2); charging itself is the battery manager in the audio DSP, so
   # the DSP is started (sheng-adsp=2, firmware read in place from modem_a, adspslpi 0x9ea00000 + 0x4880000 on this board).
   "sheng-battery=2", "sheng-adsp=2",
-  # Panel brightness: DCS 0x51 to the AA551 panel over DSI0 (AstonPanel.cpp) for the iOS brightness service (AppleARMBacklight.cpp).
+  # Panel brightness: DCS 0x51 to the panel (PJA110: AA536; Ace 3: AA551) over DSI0 (AstonPanel.cpp) for the iOS brightness service (AppleARMBacklight.cpp).
   "sheng-backlight=2",
   # Wi-Fi: the reference board's mainline ath12k runtime (Ath12kWifi, WifiProbe/WifiNet, wpa_supplicant) on this phone's WCN7850
   # (PCIe0, same pins and rails); firmware and this phone's board data from the root image object "Wifi" (package/WifiFirmware.c,

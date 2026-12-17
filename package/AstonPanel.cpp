@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 // The Ace 3's panel brightness through DSI0's command path, for the iOS brightness service (AppleARMBacklight.cpp, sheng-backlight=2).
+// PJA110 runs this file unchanged: its AA536 P 3 A0001 (live devicetree qcom,mdss_dsi_panel_AA536_P_3_A0001_dsc_cmd) is also an AMOLED in
+// DSC command mode on DSI0 behind the Iris bridge, with qcom,mdss-dsi-bl-inverted-dbv, bl-min-level 1, bl-max-level 0xfff, default 0x666,
+// normal max 0xd2f and trigger_sw. Whether its page-0 select (39 ... FF 08 38 00) matches the AA551's is not yet checked on PJA110.
 // The panel is the AA551 P 3 A0004 (Android cmdline msm_drm.dsi_display0=qcom,mdss_dsi_panel_AA551_P_3_A0004_dsc_cmd): an AMOLED in DSC
 // command mode on DSI0 (qcom,dsi-ctrl-num = <0>, one interface), behind the Pixelworks Iris7P bridge. OnePlus' panel source
 // (android_kernel_modules_and_devicetree_oneplus_sm8550 4498f99, display-devicetree/oplus/panel/dsi-panel-AA551-P-3-A0004-dsc-cmd.dtsi)
